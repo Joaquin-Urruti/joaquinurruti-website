@@ -1,0 +1,35 @@
+clipboard_copied: Copied to clipboard
+clipboard_copy: Copy to clipboard
+footer: Footer
+footer_next: Next
+footer_previous: Previous
+header: Header
+nav: Navigation
+palette_to_dark: Switch to dark mode
+palette_to_light: Switch to light mode
+search: Search
+search_placeholder: Search
+search_reset: Clear
+search_result_initializer: Initializing search
+search_result_more_one: 1 more on this page
+search_result_more_other: "# more on this page"
+search_result_none: No matching documents
+search_result_one: 1 matching document
+search_result_other: "# matching documents"
+search_result_placeholder: Type to start searching
+search_result_term_missing: Missing
+select_language: Select language
+select_version: Select version
+skip: Skip to content
+tabs: Tabs
+toc: Table of contents
+blog_categories_in: in
+blog_continue: Continue reading
+blog_index: Back to index
+blog_meta: Metadata
+readtime:
+  one: 1 min read
+  other: "{{ .Count }} min read"
+author_description: Agronomic Engineer MSc. in GIS
+locale: en_US
+rights: All rights reserved.

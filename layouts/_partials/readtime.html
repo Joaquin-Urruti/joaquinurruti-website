@@ -1,0 +1,9 @@
+{{- /* Minutes to read a page, as Material computes them: 265 words per minute plus 12, 11... 3 seconds per image */ -}}
+{{- $html := .Content | replaceRE `(?s)<!--.*?-->|<(?:svg|script|style|object)\b.*?</(?:svg|script|style|object)>` "" -}}
+{{- $text := $html | replaceRE `<[^>]*>` "" | htmlUnescape -}}
+{{- $words := len (split (replaceRE `[^\pL\pN_]+` " " $text) " ") -}}
+{{- $seconds := math.Ceil (mul (div $words 265.0) 60) -}}
+{{- range $i, $_ := findRE `<img\b` $html -}}
+  {{- $seconds = add $seconds (math.Max 3 (sub 12 $i)) -}}
+{{- end -}}
+{{- return int (math.Ceil (div $seconds 60.0)) -}}

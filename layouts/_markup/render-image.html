@@ -1,0 +1,8 @@
+{{- if .IsBlock }}<p>{{ end -}}
+{{- $url := urls.Parse .Destination -}}
+{{- if $url.IsAbs -}}
+<img alt="{{ .PlainText }}"{{ with .Attributes.class }} class="{{ . }}"{{ end }} src="{{ .Destination | safeURL }}"{{ with .Title }} title="{{ . }}"{{ end }}>
+{{- else -}}
+{{ partial "image.html" (dict "src" $url.Path "alt" .PlainText "title" .Title "attributes" .Attributes "position" .Position) }}
+{{- end -}}
+{{- if .IsBlock }}</p>{{ end -}}

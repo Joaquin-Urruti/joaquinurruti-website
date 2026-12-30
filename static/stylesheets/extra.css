@@ -1,0 +1,188 @@
+/* ===== Color Palette ===== */
+:root {
+  --color-salmon: #E88070;
+  --color-lime-cream: #d8ff85ff;
+  --color-icy-blue: #A8D0F8;
+  --color-gunmetal: #3A4040;
+  --color-majorelle-blue: #6E44FF;
+  --color-black: #000000;
+  --color-white: #FFFFFF;
+}
+
+/* Light theme custom colors */
+[data-md-color-scheme="default"] {
+  --md-primary-fg-color: var(--color-black);
+  --md-accent-fg-color: var(--color-majorelle-blue);
+  --md-typeset-a-color: var(--md-accent-fg-color);
+  --md-footer-bg-color: var(--color-black);
+}
+
+/* Dark theme custom colors */
+[data-md-color-scheme="slate"] {
+  --md-primary-fg-color: var(--color-gunmetal);
+  --md-default-bg-color: #090d1d;
+  --md-accent-fg-color: var(--color-lime-cream);
+  --md-typeset-a-color: var(--md-accent-fg-color);
+  --md-footer-bg-color: var(--color-gunmetal);
+}
+
+/* Dark Theme Custom Button */
+[data-md-color-scheme="slate"] .md-button {
+  background-color: var(--md-accent-fg-color);
+  border-color: var(--md-accent-fg-color);
+  color: var(--color-gunmetal);
+}
+
+[data-md-color-scheme="slate"] .md-button:hover {
+  background-color: var(--color-white);
+  border-color: var(--color-white);
+  color: var(--color-black);
+}
+
+/* Footer Section */
+.md-footer {
+  background-color: var(--md-footer-bg-color);
+}
+
+.md-footer-meta {
+  background-color: var(--md-footer-bg-color);
+}
+
+/* Testimonial cards */
+.grid.cards.testimonials {
+  grid-template-columns: 1fr !important;
+  gap: 1.5rem;
+  margin: 1rem 0;
+}
+
+.grid.cards.testimonials>* {
+  margin-top: 0 !important;
+}
+
+.grid.cards.testimonials p:nth-child(2) {
+  margin-top: -0.5rem;
+  color: var(--md-default-fg-color--light);
+  font-size: 0.9rem;
+}
+
+/* FAQ — Light Mode */
+[data-md-color-scheme="default"] .md-typeset .admonition.note,
+[data-md-color-scheme="default"] .md-typeset details.note {
+  border-color: var(--color-salmon);
+}
+
+[data-md-color-scheme="default"] .md-typeset .note>.admonition-title,
+[data-md-color-scheme="default"] .md-typeset .note>summary {
+  background-color: rgba(98, 144, 195, 0.1);
+  border-color: var(--color-salmon);
+}
+
+[data-md-color-scheme="default"] .md-typeset .note>.admonition-title::before,
+[data-md-color-scheme="default"] .md-typeset .note>summary::before {
+  background-color: var(--color-salmon);
+}
+
+/* FAQ — Dark Mode */
+[data-md-color-scheme="slate"] .md-typeset .admonition.note,
+[data-md-color-scheme="slate"] .md-typeset details.note {
+  border-color: var(--color-lime-cream);
+}
+
+[data-md-color-scheme="slate"] .md-typeset .note>.admonition-title,
+[data-md-color-scheme="slate"] .md-typeset .note>summary {
+  background-color: rgba(194, 231, 218, 0.12);
+  border-color: var(--color-lime-cream);
+}
+
+[data-md-color-scheme="slate"] .md-typeset .note>.admonition-title::before,
+[data-md-color-scheme="slate"] .md-typeset .note>summary::before {
+  background-color: var(--color-lime-cream);
+}
+
+
+/* Centered images */
+img.center {
+  display: block;
+  margin-left: auto;
+  margin-right: auto;
+}
+/* Blog images: centred, with the height of tall images capped */
+.md-typeset img.img-fit {
+  display: block;
+  margin: 0 auto;
+  width: 100%;
+  max-width: 35.5rem;
+  height: auto;
+  max-height: 20rem;
+  object-fit: contain;
+}
+
+/* Images side by side, all at the same height (--h), centred as a row */
+.md-typeset .img-row > p {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 0.8rem;
+}
+
+.md-typeset .img-row img {
+  height: var(--h, 20rem);
+  width: auto;
+  max-width: none;
+}
+
+@media screen and (max-width: 59.9375em) {
+  .md-typeset .img-row > p {
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .md-typeset .img-row img {
+    height: auto;
+    max-width: 100%;
+  }
+}
+
+/* Blog stat cards: a headline figure per card, laid out in equal columns */
+.md-typeset .stat-cards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.8rem;
+  margin: 0.8rem 0 1rem;
+}
+
+.md-typeset .stat-cards > div {
+  border: 1px solid rgba(168, 208, 248, 0.35);
+  border-top: 4px solid var(--card-accent, var(--color-salmon));
+  border-radius: 0.3rem;
+  padding: 0.8rem 0.6rem;
+  text-align: center;
+}
+
+.md-typeset .stat-cards .stat-num {
+  display: block;
+  font-size: 1.6rem;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--card-accent, var(--color-salmon));
+}
+
+.md-typeset .stat-cards .stat-label {
+  display: block;
+  font-size: 0.75rem;
+  opacity: 0.85;
+}
+
+.md-typeset .stat-cards.alt {
+  --card-accent: var(--color-majorelle-blue);
+}
+
+[data-md-color-scheme="slate"] .md-typeset .stat-cards.alt {
+  --card-accent: var(--color-icy-blue);
+}
+
+@media screen and (max-width: 29.9375em) {
+  .md-typeset .stat-cards {
+    grid-template-columns: 1fr;
+  }
+}

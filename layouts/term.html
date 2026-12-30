@@ -1,0 +1,3 @@
+{{ define "container" }}
+{{ partial "post-list.html" (dict "page" . "header" (.Store.Get "heading") "posts" .Pages) }}
+{{ end }}

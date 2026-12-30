@@ -1,0 +1,16 @@
+{{- $url := .Destination -}}
+{{- $u := urls.Parse .Destination -}}
+{{- if and (not $u.IsAbs) $u.Path -}}
+  {{- if strings.HasSuffix $u.Path ".md" -}}
+    {{- with .PageInner.GetPage $u.Path -}}
+      {{- $url = .RelPermalink -}}
+      {{- with $u.Fragment }}{{ $url = printf "%s#%s" $url . }}{{ end -}}
+    {{- else -}}
+      {{- errorf "%s: broken link %q" .Position .Destination -}}
+    {{- end -}}
+  {{- else if not (and (strings.HasPrefix $u.Path "/") (fileExists (path.Join "static" $u.Path))) -}}
+    {{- errorf "%s: %q must be a page.md or a path to an existing file in static/" .Position .Destination -}}
+  {{- end -}}
+{{- end -}}
+<a href="{{ $url | safeURL }}"{{ with .Title }} title="{{ . }}"{{ end }}>{{ .Text }}</a>
+{{- /* chomp */ -}}

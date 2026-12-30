@@ -1,0 +1,47 @@
+{{- /* Index in the format of the Material search worker: one entry per heading, keeping only the tags it can show */ -}}
+{{- $docs := slice -}}
+{{- range partialCached "pages.html" . site.Language.Lang -}}
+  {{- $page := . -}}
+  {{- $url := strings.TrimPrefix site.Home.RelPermalink .RelPermalink -}}
+  {{- $html := .Content | replaceRE `(?s)<!--.*?-->|<(?:svg|script|style|object)\b.*?</(?:svg|script|style|object)>` "" | strings.TrimSpace -}}
+  {{- /* An opening H1 stands for the page itself; anything else before the first heading goes under the page title */ -}}
+  {{- $hasTitle := strings.HasPrefix $html `<h1 id="` -}}
+  {{- /* An image alone in its own column has no text to index */ -}}
+  {{- $html = $html | replaceRE `(</div>\s*<div[^>]*>\s*)<p><img[^>]*></p>` "$1" -}}
+  {{- /* Decode every entity but &lt; &gt; and &amp; */ -}}
+  {{- $html = $html | replaceRE `&(amp|lt|gt);` "&amp;$1;" | htmlUnescape -}}
+  {{- range $i, $section := split (replaceRE `<h[1-6] id="` "\x00" $html) "\x00" -}}
+    {{- $location := $url -}}
+    {{- $title := $page.Title -}}
+    {{- $text := $section -}}
+    {{- if $i -}}
+      {{- $parts := split (replaceRE `(?s)^([^"]*)"[^>]*>(.*?)</h[1-6]>` "$1\x00$2\x00" $section) "\x00" -}}
+      {{- if or (gt $i 1) (not $hasTitle) -}}
+        {{- $location = print $url "#" (index $parts 0) -}}
+      {{- end -}}
+      {{- $title = index $parts 1 -}}
+      {{- $text = index $parts 2 -}}
+    {{- end -}}
+    {{- if or $i (not $hasTitle) -}}
+      {{- $doc := dict
+        "location" $location
+        "title" (partial "inline/search-text" $title)
+        "text" (partial "inline/search-text" $text)
+      -}}
+      {{- with $page.Params.tags }}{{ $doc = merge $doc (dict "tags" .) }}{{ end -}}
+      {{- $docs = $docs | append $doc -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- $config := dict
+  "lang" (slice site.Language.Lang)
+  "separator" `[\s\-]+`
+  "pipeline" (slice "stopWordFilter")
+  "fields" (dict "title" (dict "boost" 1000.0) "text" (dict "boost" 1.0) "tags" (dict "boost" 1000000.0))
+-}}
+{{- dict "config" $config "docs" $docs | jsonify (dict "noHTMLEscape" true) -}}
+
+{{- define "_partials/inline/search-text" -}}
+  {{- $text := . | replaceRE `<(/?(?:p|code|pre|li|ol|ul|sub|sup))(?:\s[^>]*)?>` "\x01$1\x02" | replaceRE `<[^>]*>` "" | replaceRE "\x01" "<" | replaceRE "\x02" ">" -}}
+  {{- return strings.TrimSpace $text -}}
+{{- end -}}

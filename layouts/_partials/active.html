@@ -1,0 +1,11 @@
+{{- /* Reports whether .page is .item or one of its descendants. A post belongs to the blog index. */ -}}
+{{- $url := .page.RelPermalink -}}
+{{- if and .page.IsPage (eq .page.Type "blog") -}}
+  {{- $url = (site.GetPage "/blog").RelPermalink -}}
+{{- end -}}
+{{- $active := eq .item.url $url -}}
+{{- $page := .page -}}
+{{- range .item.children -}}
+  {{- $active = or $active (partial "active.html" (dict "page" $page "item" .)) -}}
+{{- end -}}
+{{- return $active -}}

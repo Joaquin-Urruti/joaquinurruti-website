@@ -1,0 +1,7 @@
+{{ define "container" }}
+{{- $posts := where site.RegularPages "Type" "blog" -}}
+{{- if strings.HasPrefix .Path "/blog/archive/" -}}
+  {{- $posts = where $posts "Date.Year" (int (path.Base .Path)) -}}
+{{- end -}}
+{{ partial "post-list.html" (dict "page" . "header" .Content "posts" $posts) }}
+{{ end }}

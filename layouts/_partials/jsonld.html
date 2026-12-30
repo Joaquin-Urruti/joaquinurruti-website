@@ -1,0 +1,12 @@
+{{- $url := absURL "/" -}}
+{{- $person := dict
+  "@context" "https://schema.org"
+  "@type" "Person"
+  "name" site.Title
+  "url" $url
+  "image" (resources.Get "assets/landing_image.jpeg").Permalink
+  "sameAs" (slice "https://www.youtube.com/@joaquinurruti" "https://www.linkedin.com/in/jurruti/" "https://github.com/Joaquin-Urruti")
+  "jobTitle" "AI & GIS Engineer"
+  "worksFor" (dict "@type" "Organization" "name" "joaquinurruti" "url" $url)
+-}}
+<script type="application/ld+json">{{ $person | jsonify | safeJS }}</script>

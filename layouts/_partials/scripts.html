@@ -1,0 +1,14 @@
+{{- /* Keys are the ones the Material bundle expects; %+q escapes non-ASCII characters like json.dumps does */ -}}
+{{- $translations := slice -}}
+{{- range slice "clipboard.copied" "clipboard.copy" "search.result.more.one" "search.result.more.other" "search.result.none" "search.result.one" "search.result.other" "search.result.placeholder" "search.result.term.missing" "select.version" -}}
+  {{- $translations = $translations | append (printf "%q: %+q" . (T (replace . "." "_"))) -}}
+{{- end -}}
+{{- $config := printf `{"annotate": null, "base": %q, "features": ["search.suggest", "toc.integrate", "navigation.tabs", "navigation.expand", "navigation.sections", "navigation.instant", "navigation.instant.prefetch", "content.tooltips", "content.tabs.link", "content.code.copy", "navigation.footer"], "search": %q, "tags": null, "translations": {%s}, "version": null}`
+  site.Home.RelPermalink
+  "/assets/javascripts/workers/search.2c215733.min.js"
+  (delimit $translations ", ")
+-}}
+<script id="__config" type="application/json">{{ $config | safeJS }}</script>
+<script src="{{ partialCached "bundle.html" . }}"></script>
+<script src="/javascripts/mermaid-init.js"></script>
+<script src="/javascripts/site.js"></script>

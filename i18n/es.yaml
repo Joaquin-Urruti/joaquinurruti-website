@@ -1,0 +1,35 @@
+clipboard_copied: Copiado al portapapeles
+clipboard_copy: Copiar al portapapeles
+footer: Pie
+footer_next: Siguiente
+footer_previous: Anterior
+header: Cabecera
+nav: Navegación
+palette_to_dark: Cambiar a modo oscuro
+palette_to_light: Cambiar a modo claro
+search: Buscar
+search_placeholder: Búsqueda
+search_reset: Limpiar
+search_result_initializer: Inicializando búsqueda
+search_result_more_one: 1 más en esta página
+search_result_more_other: "# más en esta página"
+search_result_none: No se encontraron documentos
+search_result_one: 1 documento encontrado
+search_result_other: "# documentos encontrados"
+search_result_placeholder: Teclee para comenzar búsqueda
+search_result_term_missing: Falta
+select_language: Seleccionar idioma
+select_version: Seleccionar versión
+skip: Saltar a contenido
+tabs: Pestañas
+toc: Tabla de contenidos
+blog_categories_in: en
+blog_continue: Seguir leyendo
+blog_index: Regresar al índice
+blog_meta: Metadata
+readtime:
+  one: 1 minuto de lectura
+  other: "{{ .Count }} minutos de lectura"
+author_description: "Ingeniero Agrónomo, MSc. GIS"
+locale: es_AR
+rights: Todos los derechos reservados.

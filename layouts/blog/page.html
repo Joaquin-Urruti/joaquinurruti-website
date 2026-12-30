@@ -1,0 +1,79 @@
+{{ define "container" }}
+{{- $page := . -}}
+<div class="md-content md-content--post" data-md-component="content">
+  <div class="md-sidebar md-sidebar--post" data-md-component="sidebar" data-md-type="navigation">
+    <div class="md-sidebar__scrollwrap">
+      <div class="md-sidebar__inner md-post">
+        <nav class="md-nav md-nav--primary">
+          <div class="md-post__back">
+            <div class="md-nav__title md-nav__container">
+              <a href="{{ (site.GetPage "/blog").RelPermalink }}" class="md-nav__link">
+                {{ partial "icon.html" "material/arrow-left" }}
+                <span class="md-ellipsis">{{ T "blog_index" }}</span>
+              </a>
+            </div>
+          </div>
+          {{- with .Params.authors }}
+          <div class="md-post__authors md-typeset">
+            {{- range . }}
+            {{- with index site.Params.authors . }}
+            <div class="md-profile md-post__profile">
+              <span class="md-author md-author--long">
+                {{ partial "avatar.html" . }}
+              </span>
+              <span class="md-profile__description">
+                <strong><a href="{{ .url }}">{{ .name }}</a></strong>
+                <br>
+                {{ T "author_description" }}
+              </span>
+            </div>
+            {{- end }}
+            {{- end }}
+          </div>
+          {{- end }}
+          <ul class="md-post__meta md-nav__list">
+            <li class="md-nav__item md-nav__item--section">
+              <div class="md-post__title">
+                <span class="md-ellipsis">{{ T "blog_meta" }}</span>
+              </div>
+              <nav class="md-nav">
+                <ul class="md-nav__list">
+                  <li class="md-nav__item">
+                    <div class="md-nav__link">
+                      {{ partial "icon.html" "material/calendar" }}
+                      <time datetime="{{ .Date.Format "2006-01-02 15:04:05-07:00" }}" class="md-ellipsis">{{ .Date | time.Format ":date_long" }}</time>
+                    </div>
+                  </li>
+                  {{- with .GetTerms "categories" }}
+                  <li class="md-nav__item">
+                    <div class="md-nav__link">
+                      {{ partial "icon.html" "material/bookshelf" }}
+                      <span class="md-ellipsis">
+                        {{ T "blog_categories_in" }}
+                        {{ range $i, $category := . }}{{ if $i }}, {{ end }}<a href="{{ .RelPermalink }}">{{ .Title }}</a>{{ end }}</span>
+                    </div>
+                  </li>
+                  {{- end }}
+                  <li class="md-nav__item">
+                    <div class="md-nav__link">
+                      {{ partial "icon.html" "material/clock-outline" }}
+                      <span class="md-ellipsis">{{ T "readtime" (partialCached "readtime.html" . .RelPermalink) }}</span>
+                    </div>
+                  </li>
+                </ul>
+              </nav>
+            </li>
+          </ul>
+        </nav>
+        {{ partial "toc.html" . }}
+      </div>
+    </div>
+  </div>
+  <article class="md-content__inner md-typeset">
+    {{- if not (strings.Contains .Content "<h1") }}
+    <h1>{{ .Title }}</h1>
+    {{- end }}
+    {{ .Content }}
+  </article>
+</div>
+{{ end }}

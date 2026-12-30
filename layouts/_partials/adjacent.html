@@ -1,0 +1,44 @@
+{{- /*
+Returns {prev, next} for a page, each one as {title, url}. Posts follow each
+other by date; every other page follows the navigation, archive last.
+*/ -}}
+{{- $sequence := slice -}}
+{{- if and .IsPage (eq .Type "blog") -}}
+  {{- range (where site.RegularPages "Type" "blog").ByDate -}}
+    {{- $sequence = $sequence | append (dict "title" .Title "url" .RelPermalink) -}}
+  {{- end -}}
+{{- else -}}
+  {{- $sequence = partialCached "inline/nav-sequence" . site.Language.Lang -}}
+{{- end -}}
+{{- $result := dict -}}
+{{- range $i, $item := $sequence -}}
+  {{- if eq $item.url $.RelPermalink -}}
+    {{- if gt $i 0 -}}
+      {{- $result = merge $result (dict "prev" (index $sequence (sub $i 1))) -}}
+    {{- end -}}
+    {{- if lt $i (sub (len $sequence) 1) -}}
+      {{- $result = merge $result (dict "next" (index $sequence (add $i 1))) -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- return $result -}}
+
+{{- define "_partials/inline/nav-sequence" -}}
+  {{- $sequence := slice -}}
+  {{- $archive := slice -}}
+  {{- range partialCached "nav.html" . site.Language.Lang -}}
+    {{- range .children -}}
+      {{- if eq .id "archive" -}}
+        {{- $archive = .children -}}
+      {{- else -}}
+        {{- range (or .children (slice .)) -}}
+          {{- $sequence = $sequence | append . -}}
+        {{- end -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+  {{- range $archive -}}
+    {{- $sequence = $sequence | append . -}}
+  {{- end -}}
+  {{- return $sequence -}}
+{{- end -}}

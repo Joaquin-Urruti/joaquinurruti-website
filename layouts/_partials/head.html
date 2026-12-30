@@ -1,0 +1,64 @@
+{{- $page := . -}}
+{{- $adjacent := partial "adjacent.html" . -}}
+{{- $translations := partial "translations.html" . -}}
+{{- $title := printf "%s - %s" .Title site.Title -}}
+{{- $description := .Description | default site.Params.description -}}
+{{- if eq .Kind "404" -}}
+  {{- $title = printf "404 - Página no encontrada - %s" site.Title -}}
+  {{- $description = "La página que buscás no existe o cambió de dirección." -}}
+{{- end -}}
+{{- $image := (resources.Get "assets/ajedrez-frente-color.jpg").Fill "1200x630 Center jpg" -}}
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="{{ $description }}">
+<meta name="author" content="{{ site.Title }}">
+{{- if eq .Kind "404" }}
+<meta name="robots" content="noindex">
+{{- else }}
+<link rel="canonical" href="{{ .Permalink }}">
+{{- end }}
+{{- with $adjacent.prev }}
+<link rel="prev" href="{{ .url }}">
+{{- end }}
+{{- with $adjacent.next }}
+<link rel="next" href="{{ .url }}">
+{{- end }}
+{{- if and (ne .Kind "404") (gt (len $translations) 1) }}
+{{- range $code, $translation := $translations }}
+<link rel="alternate" href="{{ $translation.Permalink }}" hreflang="{{ $code }}">
+{{- end }}
+{{- end }}
+<link rel="icon" href="/assets/favicon_ju.png">
+{{ hugo.Generator }}
+<title>{{ $title }}</title>
+<meta property="og:type" content="{{ if and .IsPage (eq .Type "blog") }}article{{ else }}website{{ end }}">
+<meta property="og:site_name" content="{{ site.Title }}">
+<meta property="og:locale" content="{{ T "locale" }}">
+<meta property="og:title" content="{{ $title }}">
+<meta property="og:description" content="{{ $description }}">
+{{- if ne .Kind "404" }}
+<meta property="og:url" content="{{ .Permalink }}">
+{{- end }}
+<meta property="og:image" content="{{ $image.Permalink }}">
+<meta property="og:image:width" content="{{ $image.Width }}">
+<meta property="og:image:height" content="{{ $image.Height }}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{{ $title }}">
+<meta name="twitter:description" content="{{ $description }}">
+<meta name="twitter:image" content="{{ $image.Permalink }}">
+{{- range slice "/assets/stylesheets/main.484c7ddc.min.css" "/assets/stylesheets/palette.ab4e12ef.min.css" }}
+<link rel="stylesheet" href="{{ . }}">
+{{- end }}
+<link rel="preload" href="/assets/fonts/raleway.woff2" as="font" type="font/woff2" crossorigin>
+<style>:root{--md-text-font:"Raleway";--md-code-font:"Roboto Mono"}</style>
+{{- range slice "/stylesheets/extra.css" "/stylesheets/hero.css" "/stylesheets/site.css" }}
+<link rel="stylesheet" href="{{ . }}">
+{{- end }}
+<script>__md_scope=new URL({{ site.Home.RelPermalink }},location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+{{- /* In the head because instant navigation would run it as JavaScript inside the content */ -}}
+{{- if .IsHome }}
+{{ partial "jsonld.html" . }}
+{{- end }}
+{{- with getenv "HUGO_GOOGLE_ANALYTICS_KEY" }}
+{{ partial "analytics.html" . }}
+{{- end }}

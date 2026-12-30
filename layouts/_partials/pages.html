@@ -1,0 +1,26 @@
+{{- /* All the pages of the site in MkDocs order: by source file, then archive, then categories by most recent post */ -}}
+{{- $pages := slice -}}
+{{- $archive := slice -}}
+{{- /* The hex key gives byte order: sort is locale-aware and ignores case */ -}}
+{{- $sources := slice -}}
+{{- range where site.Pages "Kind" "in" (slice "home" "section" "page") -}}
+  {{- $sources = $sources | append (dict "key" (printf "%x" .File.Path) "page" .) -}}
+{{- end -}}
+{{- range sort $sources "key" -}}
+  {{- with .page -}}
+  {{- if strings.HasPrefix .Path "/blog/archive/" -}}
+    {{- $archive = $archive | append . -}}
+  {{- else -}}
+    {{- $pages = $pages | append . -}}
+  {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- $pages = $pages | append (collections.Reverse $archive) -}}
+{{- range (where site.RegularPages "Type" "blog").ByDate.Reverse -}}
+  {{- range .GetTerms "categories" -}}
+    {{- if not (where $pages "RelPermalink" .RelPermalink) -}}
+      {{- $pages = $pages | append . -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- return $pages -}}

@@ -1,0 +1,16 @@
+{{- /*
+Rebuilds the line markup of the original highlighter around the Chroma tokens.
+Mermaid blocks are left out of the block numbering.
+*/ -}}
+{{- $block := sub .Ordinal (len (.Page.Store.Get "mermaid" | default dict)) -}}
+{{- $lexer := cond (transform.CanHighlight .Type) .Type "text" -}}
+{{- $html := transform.Highlight .Inner $lexer | strings.TrimSuffix "</code></pre></div>" -}}
+<div class="language-{{ .Type | default "text" }} highlight"><pre><span></span><code>
+{{- range $i, $line := after 1 (split $html `<span class="line"><span class="cl">`) -}}
+{{- $anchor := printf "%d-%d" $block (add $i 1) -}}
+<span id="__span-{{ $anchor }}"><a id="__codelineno-{{ $anchor }}" name="__codelineno-{{ $anchor }}" href="#__codelineno-{{ $anchor }}"></a>
+{{- /* Shebangs keep the comment color of the original highlighter */ -}}
+{{- replace (strings.TrimSuffix "</span></span>" $line) "\n" "" | replaceRE `^<span class="cp">#!` `<span class="ch">#!` | safeHTML }}
+</span>
+{{- end -}}
+</code></pre></div>

@@ -1,0 +1,13 @@
+{{- /* The original site had a copy of the Spanish pages in the root: each of those addresses leads to /es/ */ -}}
+{{- $prefix := site.Home.RelPermalink -}}
+{{- range partialCached "pages.html" . site.Language.Lang -}}
+  {{- $html := partial "redirect.html" .Permalink -}}
+  {{- $url := .RelPermalink -}}
+  {{- $old := slice -}}
+  {{- if not .IsHome }}{{ $old = $old | append $url }}{{ end -}}
+  {{- range .Aliases }}{{ $old = $old | append (printf "%s/%s/" (path.Dir (strings.TrimSuffix "/" $url)) (path.Base .)) }}{{ end -}}
+  {{- range $old -}}
+    {{- $file := printf "%sindex.html" (urls.PathUnescape (strings.TrimPrefix $prefix .)) -}}
+    {{- (resources.FromString $file $html).Publish -}}
+  {{- end -}}
+{{- end -}}

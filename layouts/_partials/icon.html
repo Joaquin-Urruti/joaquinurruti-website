@@ -1,0 +1,5 @@
+{{- with resources.Get (printf "assets/icons/%s.svg" .) -}}
+  {{- .Content | safeHTML -}}
+{{- else -}}
+  {{- errorf "icon %q not found in assets/icons" . -}}
+{{- end -}}

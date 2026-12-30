@@ -1,0 +1,26 @@
+{{- /*
+Returns the page in every language, including its own, as {code: page}. A post and its translation
+list their categories in the same order, so categories pair up by position.
+*/ -}}
+{{- $pages := dict -}}
+{{- range .AllTranslations -}}
+  {{- $pages = merge $pages (dict .Language.Lang .) -}}
+{{- end -}}
+{{- if eq .Kind "term" -}}
+  {{- $term := . -}}
+  {{- $pages = dict .Language.Lang . -}}
+  {{- range .Pages -}}
+    {{- $names := .GetTerms "categories" -}}
+    {{- range .Translations -}}
+      {{- $translated := .GetTerms "categories" -}}
+      {{- if eq (len $names) (len $translated) -}}
+        {{- range $i, $name := $names -}}
+          {{- if eq $name.RelPermalink $term.RelPermalink -}}
+            {{- $pages = merge $pages (dict (index $translated $i).Language.Lang (index $translated $i)) -}}
+          {{- end -}}
+        {{- end -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- return $pages -}}
