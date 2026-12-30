@@ -2,60 +2,40 @@ name: ci
 on:
   push:
     branches:
-    - master
     - main
+  pull_request:
 permissions:
   contents: write
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    env:
+      HUGO_GOOGLE_ANALYTICS_KEY: ${{ secrets.GOOGLE_ANALYTICS_KEY }}
     steps:
     - uses: actions/checkout@v4
-    - name: Configure Git Credentials
-      run: |
-        git config user.name github-actions[bot]
-        git config user.email 41898282+github-actions[bot]@users.noreply.github.com
-    - uses: actions/setup-python@v5
-      with:
-        python-version: 3.x
-    - run: echo "cache_id=$(date --utc '+%V')" >> $GITHUB_ENV
-    - uses: actions/cache@v4
-      with:
-        key: mkdocs-material-${{ env.cache_id }}
-        path: ~/.cache
-        restore-keys: |
-          mkdocs-material-
-    - name: Install dependencies
-      run: pip install mkdocs-material mkdocs-redirects
-    - name: Build English site
-      run: cd en && mkdocs build -d ../site/en
+    - name: Install Hugo
       env:
-        GOOGLE_ANALYTICS_KEY: ${{ secrets.GOOGLE_ANALYTICS_KEY }}
-    - name: Build Spanish site
-      run: cd es && mkdocs build -d ../site/es
-      env:
-        GOOGLE_ANALYTICS_KEY: ${{ secrets.GOOGLE_ANALYTICS_KEY }}
-    - name: Copy Spanish as default
-      run: cp -r site/es/* site/
-    - name: Create root redirect
+        HUGO_VERSION: 0.173.2
+        HUGO_SHA256: 4d0bbdb7f0ba1a5909964089bd7b610e351005e9a153034be3be644cba34c9c6
       run: |
-        cat > site/index.html << 'EOF'
-        <!DOCTYPE html>
-        <html>
-        <head>
-            <meta charset="utf-8">
-            <title>Redirecting...</title>
-            <meta http-equiv="refresh" content="0; url=/es/">
-            <link rel="canonical" href="https://joaquinurruti.com/es/">
-        </head>
-        <body>
-            <p>Redirecting to <a href="/es/">Versión en español</a>...</p>
-        </body>
-        </html>
-        EOF
+        curl -fsSLo "$RUNNER_TEMP/hugo.deb" "https://github.com/gohugoio/hugo/releases/download/v${HUGO_VERSION}/hugo_${HUGO_VERSION}_linux-amd64.deb"
+        echo "$HUGO_SHA256  $RUNNER_TEMP/hugo.deb" | sha256sum --check
+        sudo dpkg -i "$RUNNER_TEMP/hugo.deb"
+    - run: ./build.sh
+    - name: Check that every page includes Google Analytics
+      if: github.event_name == 'push'
+      run: |
+        # Redirects have no content of their own, so they are not measured
+        missing=$(grep -rLF --include='*.html' -e 'http-equiv="refresh"' -e "gtag/js?id=${HUGO_GOOGLE_ANALYTICS_KEY:?is not set}" public || true)
+        if [ -n "$missing" ]; then
+          echo "::error::Pages without Google Analytics"
+          echo "$missing"
+          exit 1
+        fi
     - name: Deploy to GitHub Pages
+      if: github.event_name == 'push'
       uses: peaceiris/actions-gh-pages@v4
       with:
         github_token: ${{ secrets.GITHUB_TOKEN }}
-        publish_dir: ./site
+        publish_dir: ./public
         cname: joaquinurruti.com

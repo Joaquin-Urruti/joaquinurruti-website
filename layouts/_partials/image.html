@@ -1,0 +1,20 @@
+{{- /* Responsive WebP <img> of a file in assets/. Takes src, alt, position and, optionally, attributes */ -}}
+{{- $image := resources.Get .src -}}
+{{- if not $image -}}
+  {{- errorf "%s: %q must be a path to a file in assets/, such as /assets/map.png" .position .src -}}
+{{- else if eq $image.MediaType.SubType "svg" -}}
+<img alt="{{ .alt }}" src="{{ $image.RelPermalink }}" loading="lazy" decoding="async">
+{{- else -}}
+  {{- $attributes := .attributes | default dict -}}
+  {{- $max := math.Min $image.Width 1920 | int -}}
+  {{- $largest := "" -}}
+  {{- $srcset := slice -}}
+  {{- range slice 480 960 1440 1920 -}}
+    {{- if lt . $max -}}
+      {{- $srcset = $srcset | append (printf "%s %dw" ($image.Resize (printf "%dx webp" .)).RelPermalink .) -}}
+    {{- end -}}
+  {{- end -}}
+  {{- $largest = $image.Resize (printf "%dx webp" $max) -}}
+  {{- $srcset = $srcset | append (printf "%s %dw" $largest.RelPermalink $max) -}}
+<img alt="{{ .alt }}"{{ with $attributes.class }} class="{{ . }}"{{ end }} src="{{ $largest.RelPermalink }}" srcset="{{ delimit $srcset ", " }}" sizes="{{ $attributes.sizes | default "(min-width: 1220px) 950px, 100vw" }}" width="{{ $image.Width }}" height="{{ $image.Height }}" loading="{{ $attributes.loading | default "lazy" }}"{{ with $attributes.fetchpriority }} fetchpriority="{{ . }}"{{ end }} decoding="async"{{ with .title }} title="{{ . }}"{{ end }}>
+{{- end -}}

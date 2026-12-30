@@ -1,0 +1,42 @@
+{{- /* Rendering the content first collects the heading ids used by the skip link and the TOC */ -}}
+{{- $content := .Content -}}
+{{- if eq .Kind "term" -}}
+  {{- .Store.Set "heading" (.RenderString (dict "display" "block") (printf "# %s" .Title)) -}}
+{{- end -}}
+{{- if and .IsHome (eq site.Language.Lang hugo.Sites.Default.Language.Lang) -}}
+  {{- partial "root-redirects.html" . -}}
+{{- end -}}
+<!doctype html>
+<html lang="{{ site.Language.Locale }}" class="no-js">
+  <head>
+    {{ partial "head.html" . }}
+  </head>
+  <body dir="ltr" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom">
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off" aria-label="{{ T "nav" }}">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off" aria-label="{{ T "search" }}">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      {{- with .Store.Get "firstHeadingID" }}
+      <a href="#{{ . }}" class="md-skip">{{ T "skip" }}</a>
+      {{- end }}
+    </div>
+    <div data-md-component="announce"></div>
+    {{ partial "header.html" . }}
+    <div class="md-container" data-md-component="container">
+      {{ partial "tabs.html" . }}
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          {{ partial "sidebar.html" . }}
+          {{ block "container" . }}{{ end }}
+          <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var labels=set.querySelector(".tabbed-labels");for(var tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+          <script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+      </main>
+      {{ partial "footer.html" . }}
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    {{ partial "scripts.html" . }}
+  </body>
+</html>

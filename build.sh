@@ -1,43 +1,33 @@
 #!/bin/bash
-# Build script for multi-language MkDocs site
-# This script builds both English and Spanish versions and combines them
+# Builds the site in public/. Extra arguments are passed to Hugo: ./build.sh --buildDrafts
 
-set -e
+set -euo pipefail
+cd "$(dirname "$0")"
 
-# Load environment variables from .env if it exists
+# .env is parsed, never executed: only HUGO_* assignments are taken from it
 if [ -f .env ]; then
-    export $(grep -v '^#' .env | xargs)
+    while IFS= read -r line || [ -n "$line" ]; do
+        if [[ "$line" =~ ^(export[[:space:]]+)?(HUGO_[A-Z0-9_]+)=(.*)$ ]]; then
+            name="${BASH_REMATCH[2]}"
+            value="${BASH_REMATCH[3]%$'\r'}"
+            if [[ "$value" =~ ^\"(.*)\"$ || "$value" =~ ^\'(.*)\'$ ]]; then
+                value="${BASH_REMATCH[1]}"
+            fi
+            export "$name=$value"
+        fi
+    done < .env
 fi
 
-# Set library path for macOS
-export DYLD_FALLBACK_LIBRARY_PATH=/opt/homebrew/lib
+# Start clean so pages from a previous build, such as drafts, never stay behind
+rm -rf public
+hugo "$@" --destination public
 
-echo "Building English site..."
-cd en && uv run mkdocs build -d ../site/en
-cd ..
+for sitemap in public/sitemap.xml public/{en,es}/sitemap.xml; do
+    gzip -nc "$sitemap" > "$sitemap.gz"
+done
 
-echo "Building Spanish site..."
-cd es && uv run mkdocs build -d ../site/es
-cd ..
+# GitHub Pages only serves the 404 page of the root
+cp public/es/404.html public/404.html
+cp public/es/404.html public/en/404.html
 
-echo "Setting Spanish as default (copying to root)..."
-cp -r site/es/* site/
-
-# Create a redirect index.html at root that goes to /es/
-cat > site/index.html << 'EOF'
-<!DOCTYPE html>
-<html>
-<head>
-    <meta charset="utf-8">
-    <title>Redirecting...</title>
-    <meta http-equiv="refresh" content="0; url=/es/">
-    <link rel="canonical" href="https://joaquinurruti.com/es/">
-</head>
-<body>
-    <p>Redirecting to <a href="/es/">Versión en español</a>...</p>
-</body>
-</html>
-EOF
-
-echo "Build complete! Site is in ./site/"
-echo "To test locally: cd site && python -m http.server"
+echo "Build complete! Site is in ./public/"

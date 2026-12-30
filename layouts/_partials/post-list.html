@@ -1,0 +1,57 @@
+{{- $page := .page -}}
+<div class="md-content" data-md-component="content">
+  <div class="md-content__inner">
+    <header class="md-typeset">
+      {{ .header }}
+    </header>
+    {{- range .posts.ByDate.Reverse }}
+    {{- $url := .RelPermalink }}
+    {{- /* Hugo only recognizes <!--more-->; the posts also use Material's <!-- more --> */ -}}
+    {{- $excerpt := index (split (replaceRE `<!--\s+more\s+-->` "\x00" .Content) "\x00") 0 -}}
+    {{- if strings.Contains .RawContent "<!--more-->" }}{{ $excerpt = .Summary }}{{ end -}}
+    {{- $more := ne (len $excerpt) (len .Content) }}
+    <article class="md-post md-post--excerpt">
+      <header class="md-post__header">
+        {{- with .Params.authors }}
+        <nav class="md-post__authors md-typeset">
+          {{- range . }}
+          {{- with index site.Params.authors . }}
+          <span class="md-author">
+            {{ partial "avatar.html" . }}
+          </span>
+          {{- end }}
+          {{- end }}
+        </nav>
+        {{- end }}
+        <div class="md-post__meta md-meta">
+          <ul class="md-meta__list">
+            <li class="md-meta__item">
+              <time datetime="{{ .Date.Format "2006-01-02 15:04:05-07:00" }}">{{ .Date | time.Format ":date_long" }}</time></li>
+            {{- with .GetTerms "categories" }}
+            <li class="md-meta__item">
+              {{ T "blog_categories_in" }}
+              {{ range $i, $category := . }}{{ if $i }}, {{ end }}<a href="{{ .RelPermalink }}" class="md-meta__link">{{ .Title }}</a>{{ end }}</li>
+            {{- end }}
+            <li class="md-meta__item">{{ T "readtime" (partialCached "readtime.html" . .RelPermalink) }}</li>
+          </ul>
+        </div>
+      </header>
+      <div class="md-post__content md-typeset">
+        {{- /* Headings go one level down and link to the post */ -}}
+        {{- $content := $excerpt -}}
+        {{- range $level := slice 5 4 3 2 1 -}}
+          {{- $target := cond (eq $level 1) $url (print $url "#$1") -}}
+          {{- $content = $content | replaceRE (printf `(?s)<h%d id="([^"]*)">(.*?)</h%d>` $level $level) (printf `<h%d id="$1"><a class="toclink" href="%s">$2</a></h%d>` (add $level 1) $target (add $level 1)) -}}
+        {{- end }}
+        {{ $content | safeHTML }}
+        {{- if $more }}
+        <nav class="md-post__action">
+          <a href="{{ $url }}">{{ T "blog_continue" }}</a>
+        </nav>
+        {{- end }}
+      </div>
+    </article>
+    {{- end }}
+    <nav class="md-pagination"></nav>
+  </div>
+</div>

@@ -1,0 +1,11 @@
+{{- /*
+Address of the Material bundle. It takes link[rel=alternate] for the home pages of the languages, but here
+they are the translations of each page: without this change it would request a sitemap for every one of them.
+*/ -}}
+{{- $name := "assets/javascripts/bundle.79ae519e.min.js" -}}
+{{- $bundle := (resources.Get $name).Content -}}
+{{- $selector := "link[rel=alternate]" -}}
+{{- if ne (strings.Count $selector $bundle) 1 -}}
+  {{- errorf "%s: expected %q exactly once" $name $selector -}}
+{{- end -}}
+{{- return (resources.FromString $name (replace $bundle $selector "link[data-md-alternate]")).RelPermalink -}}

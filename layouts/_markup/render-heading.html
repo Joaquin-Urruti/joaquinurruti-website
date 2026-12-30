@@ -1,0 +1,18 @@
+{{- /*
+Builds the same ids as Python-Markdown, e.g. "Paso 1 — Datos" => paso-1-datos,
+and appends _1, _2... to duplicates. They are stored by Hugo anchor for the TOC.
+*/ -}}
+{{- $ids := .Page.Store.Get "headingIDs" | default dict -}}
+{{- $id := index $ids .Anchor -}}
+{{- if not $id -}}
+  {{- $slug := .PlainText | htmlUnescape | replaceRE `[^\pL\pM\pN_\s-]` "" | strings.TrimSpace | anchorize | replaceRE `-+` "-" -}}
+  {{- $id = $slug -}}
+  {{- $used := slice -}}
+  {{- range $ids }}{{ $used = $used | append . }}{{ end -}}
+  {{- range $n := seq (len $used) -}}
+    {{- if in $used $id }}{{ $id = printf "%s_%d" $slug $n }}{{ end -}}
+  {{- end -}}
+  {{- .Page.Store.SetInMap "headingIDs" .Anchor $id -}}
+  {{- if not $used }}{{ .Page.Store.Set "firstHeadingID" $id }}{{ end -}}
+{{- end -}}
+<h{{ .Level }} id="{{ $id }}">{{ .Text }}</h{{ .Level }}>

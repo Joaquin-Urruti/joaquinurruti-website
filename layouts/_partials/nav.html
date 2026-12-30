@@ -1,0 +1,24 @@
+{{- /* Returns the navigation tree of the site: a slice of {title, url, children} */ -}}
+{{- $tree := slice -}}
+{{- range site.Menus.main -}}
+  {{- $tree = $tree | append (partial "inline/nav-node" .) -}}
+{{- end -}}
+{{- return $tree -}}
+
+{{- define "_partials/inline/nav-node" -}}
+  {{- $children := slice -}}
+  {{- if eq .Identifier "archive" -}}
+    {{- range (where (where site.Pages "Kind" "section") "Path" "like" "^/blog/archive/").ByTitle.Reverse -}}
+      {{- $children = $children | append (dict "title" .Title "url" .RelPermalink) -}}
+    {{- end -}}
+  {{- else if eq .Identifier "categories" -}}
+    {{- range (where site.Pages "Kind" "term").ByTitle -}}
+      {{- $children = $children | append (dict "title" .Title "url" .RelPermalink) -}}
+    {{- end -}}
+  {{- else -}}
+    {{- range .Children -}}
+      {{- $children = $children | append (partial "inline/nav-node" .) -}}
+    {{- end -}}
+  {{- end -}}
+  {{- return dict "id" .Identifier "title" .Name "url" .URL "children" $children -}}
+{{- end -}}

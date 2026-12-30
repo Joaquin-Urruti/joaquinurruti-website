@@ -1,0 +1,3 @@
+{{- with (resources.Get "assets/anime.png").Fill "96x144 webp" -}}
+<img src="{{ .RelPermalink }}" alt="{{ $.name }}" width="{{ .Width }}" height="{{ .Height }}" loading="lazy" decoding="async">
+{{- end -}}

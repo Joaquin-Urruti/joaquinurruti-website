@@ -1,0 +1,63 @@
+{{- $translations := partial "translations.html" . -}}
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="{{ T "header" }}">
+    {{ partial "logo.html" (dict "page" . "class" "md-header__button") }}
+    <label class="md-header__button md-icon" for="__drawer">{{ partial "icon.html" "material/menu" }}</label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">{{ site.Title }}</span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">{{ if eq .Kind "404" }}404 - Página no encontrada{{ else }}{{ .Title }}{{ end }}</span>
+        </div>
+      </div>
+    </div>
+    <form class="md-header__option" data-md-component="palette">
+      <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom" aria-label="{{ T "palette_to_light" }}" type="radio" name="__palette" id="__palette_0">
+      <label class="md-header__button md-icon" title="{{ T "palette_to_light" }}" for="__palette_1" hidden>{{ partial "icon.html" "material/toggle-switch" }}</label>
+      <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom" aria-label="{{ T "palette_to_dark" }}" type="radio" name="__palette" id="__palette_1">
+      <label class="md-header__button md-icon" title="{{ T "palette_to_dark" }}" for="__palette_0" hidden>{{ partial "icon.html" "material/toggle-switch-off-outline" }}</label>
+    </form>
+    <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    <div class="md-header__option">
+      <div class="md-select">
+        <button class="md-header__button md-icon" aria-label="{{ T "select_language" }}">{{ partial "icon.html" "material/translate" }}</button>
+        <div class="md-select__inner">
+          <ul class="md-select__list">
+            {{- range hugo.Sites }}
+            <li class="md-select__item">
+              <a href="{{ (index $translations .Language.Lang | default .Home).RelPermalink }}" hreflang="{{ .Language.Lang }}" class="md-select__link">{{ .Language.Label }}</a>
+            </li>
+            {{- end }}
+          </ul>
+        </div>
+      </div>
+    </div>
+    <label class="md-header__button md-icon" for="__search">{{ partial "icon.html" "material/magnify" }}</label>
+    <div class="md-search" data-md-component="search" role="dialog">
+      <label class="md-search__overlay" for="__search"></label>
+      <div class="md-search__inner" role="search">
+        <form class="md-search__form" name="search">
+          <input type="text" class="md-search__input" name="query" aria-label="{{ T "search_placeholder" }}" placeholder="{{ T "search_placeholder" }}" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+          <label class="md-search__icon md-icon" for="__search">
+            {{ partial "icon.html" "material/magnify" }}
+            {{ partial "icon.html" "material/arrow-left" }}
+          </label>
+          <nav class="md-search__options" aria-label="{{ T "search" }}">
+            <button type="reset" class="md-search__icon md-icon" title="{{ T "search_reset" }}" aria-label="{{ T "search_reset" }}" tabindex="-1">{{ partial "icon.html" "material/close" }}</button>
+          </nav>
+          <div class="md-search__suggest" data-md-component="search-suggest"></div>
+        </form>
+        <div class="md-search__output">
+          <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+            <div class="md-search-result" data-md-component="search-result">
+              <div class="md-search-result__meta">{{ T "search_result_initializer" }}</div>
+              <ol class="md-search-result__list" role="presentation"></ol>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </nav>
+</header>

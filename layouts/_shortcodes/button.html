@@ -1,0 +1,2 @@
+{{- /* {{< button "https://example.com" >}}Text{{< /button >}} on its own line: Hugo strips the paragraph around it */ -}}
+<p><a class="md-button md-button--primary" href="{{ .Get 0 }}">{{ .Inner }} <span class="twemoji">{{ partial "icon.html" "material/arrow-top-right" }}</span></a></p>

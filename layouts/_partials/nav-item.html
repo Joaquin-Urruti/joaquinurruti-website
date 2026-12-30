@@ -1,0 +1,47 @@
+{{- $page := .page -}}
+{{- $path := .path -}}
+{{- $level := .level -}}
+{{- $active := partial "active.html" . -}}
+{{- $title := .item.title -}}
+{{- if .item.children -}}
+{{- $section := or (and (eq $level 1) $active) (and (eq $level 2) .parentActive) -}}
+<li class="md-nav__item{{ if $active }} md-nav__item--active{{ end }}{{ if $section }} md-nav__item--section{{ end }} md-nav__item--nested">
+  <input class="md-nav__toggle md-toggle{{ if not $active }} md-toggle--indeterminate{{ end }}" type="checkbox" id="{{ $path }}"{{ if $active }} checked{{ end }}>
+  <label class="md-nav__link" for="{{ $path }}" id="{{ $path }}_label">
+    <span class="md-ellipsis">{{ $title }}</span>
+    <span class="md-nav__icon md-icon"></span>
+  </label>
+  <nav class="md-nav" data-md-level="{{ $level }}" aria-labelledby="{{ $path }}_label" aria-expanded="{{ $active }}">
+    <label class="md-nav__title" for="{{ $path }}">
+      <span class="md-nav__icon md-icon"></span>
+      {{ $title }}
+    </label>
+    <ul class="md-nav__list" data-md-scrollfix>
+      {{- range $i, $child := .item.children }}
+      {{ partial "nav-item.html" (dict "page" $page "item" $child "path" (printf "%s_%d" $path (add $i 1)) "level" (add $level 1) "parentActive" $active) }}
+      {{- end }}
+    </ul>
+  </nav>
+</li>
+{{- else if eq .item.url $page.RelPermalink -}}
+{{- $toc := partial "toc.html" $page -}}
+<li class="md-nav__item md-nav__item--active">
+  <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+  {{- if $toc }}
+  <label class="md-nav__link md-nav__link--active" for="__toc">
+    <span class="md-ellipsis">{{ $title }}</span>
+    <span class="md-nav__icon md-icon"></span>
+  </label>
+  {{- end }}
+  <a href="{{ .item.url }}" class="md-nav__link md-nav__link--active">
+    <span class="md-ellipsis">{{ $title }}</span>
+  </a>
+  {{ $toc }}
+</li>
+{{- else -}}
+<li class="md-nav__item{{ if $active }} md-nav__item--active{{ end }}">
+  <a href="{{ .item.url }}" class="md-nav__link">
+    <span class="md-ellipsis">{{ $title }}</span>
+  </a>
+</li>
+{{- end -}}

@@ -1,0 +1,18 @@
+{{- if eq .Type "alert" -}}
+  {{- $title := .AlertTitle | default (strings.Title .AlertType) -}}
+  {{- if .AlertSign -}}
+<details class="{{ .AlertType }}"{{ if eq .AlertSign "+" }} open{{ end }}>
+<summary>{{ $title }}</summary>
+{{ .Text }}
+</details>
+  {{- else -}}
+<div class="admonition {{ .AlertType }}">
+<p class="admonition-title">{{ $title }}</p>
+{{ .Text }}
+</div>
+  {{- end -}}
+{{- else -}}
+<blockquote>
+{{ .Text }}
+</blockquote>
+{{- end }}

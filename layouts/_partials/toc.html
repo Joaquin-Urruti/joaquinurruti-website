@@ -1,0 +1,38 @@
+{{- /* Renders the headings below the first H1; empty if there are none. Needs .Content to be rendered first. */ -}}
+{{- $ids := .Store.Get "headingIDs" -}}
+{{- with .Fragments.Headings -}}
+{{- with (index . 0).Headings -}}
+<nav class="md-nav md-nav--secondary" aria-label="{{ T "toc" }}">
+  <label class="md-nav__title" for="__toc">
+    <span class="md-nav__icon md-icon"></span>
+    {{ T "toc" }}
+  </label>
+  <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+    {{- partial "inline/toc-items" (dict "headings" . "ids" $ids) }}
+  </ul>
+</nav>
+{{- end -}}
+{{- end -}}
+
+{{- define "_partials/inline/toc-items" -}}
+{{- $ids := .ids -}}
+{{- range .headings -}}
+{{- if .ID }}
+{{- $title := .Title | plainify | htmlUnescape }}
+<li class="md-nav__item">
+  <a href="#{{ index $ids .ID }}" class="md-nav__link">
+    <span class="md-ellipsis">{{ $title }}</span>
+  </a>
+  {{- with .Headings }}
+  <nav class="md-nav" aria-label="{{ $title }}">
+    <ul class="md-nav__list">
+      {{- partial "inline/toc-items" (dict "headings" . "ids" $ids) }}
+    </ul>
+  </nav>
+  {{- end }}
+</li>
+{{- else -}}
+{{- partial "inline/toc-items" (dict "headings" .Headings "ids" $ids) -}}
+{{- end -}}
+{{- end -}}
+{{- end -}}

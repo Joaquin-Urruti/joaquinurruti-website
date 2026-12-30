@@ -1,0 +1,120 @@
+baseURL: https://joaquinurruti.com/
+title: Joaquín Urruti
+defaultContentLanguage: es
+defaultContentLanguageInSubdir: true
+capitalizeListTitles: false
+disableKinds: [taxonomy, rss]
+
+languages:
+  en:
+    label: English
+    locale: en
+    weight: 1
+    contentDir: content/en
+    params:
+      description: joaquinurruti.com is a GIS, both geospatial and non-geospatial data, analytics, and artificial intelligence company founded by Joaquín Urruti to help businesses integrate AI and data into their operations and decision making workflows.
+    menus:
+      main:
+        - { identifier: home, name: Home, weight: 1 }
+        - { parent: home, name: About, pageRef: /, weight: 1 }
+        - { identifier: portfolio, name: Case Studies, weight: 2 }
+        - { parent: portfolio, name: Overview, pageRef: /portfolio, weight: 1 }
+        - { parent: portfolio, identifier: projects, name: Projects, weight: 2 }
+        - &p1 { parent: projects, pageRef: /portfolio/projects/yield-monitor-data-pipeline, weight: 1 }
+        - &p2 { parent: projects, pageRef: /portfolio/projects/water-risk-assessment, weight: 2 }
+        - &p3 { parent: projects, pageRef: /portfolio/projects/hydrology-mapping, weight: 3 }
+        - &p4 { parent: projects, pageRef: /portfolio/projects/field-benchmarking, weight: 4 }
+        - &p5 { parent: projects, pageRef: /portfolio/projects/phytosanitary-compliance-mapping, weight: 5 }
+        - &p6 { parent: projects, pageRef: /portfolio/projects/sentinel2-land-cover-classification, weight: 6 }
+        - &p7 { parent: projects, pageRef: /portfolio/projects/osrm-distance-matrices, weight: 7 }
+        - &p8 { parent: projects, pageRef: /portfolio/projects/geonode-platform-deployment, weight: 8 }
+        - &b0 { identifier: blog, name: Blog, weight: 3 }
+        - &b1 { parent: blog, name: Blog, pageRef: /blog, weight: 1 }
+        # The children of these two entries are generated in _partials/nav.html
+        - { parent: blog, identifier: archive, name: Archive, weight: 2 }
+        - { parent: blog, identifier: categories, name: Categories, weight: 3 }
+  es:
+    label: Español
+    locale: es
+    weight: 2
+    contentDir: content/es
+    params:
+      description: joaquinurruti.com es una empresa de GIS, análisis de datos geoespaciales y no geoespaciales, e inteligencia artificial fundada por Joaquín Urruti para ayudar a las empresas a integrar IA y datos en sus operaciones y flujos de trabajo de toma de decisiones.
+    menus:
+      main:
+        - { identifier: home, name: Inicio, weight: 1 }
+        - { parent: home, name: Sobre mí, pageRef: /, weight: 1 }
+        - { identifier: portfolio, name: Casos de Estudio, weight: 2 }
+        - { parent: portfolio, name: Resumen, pageRef: /portfolio, weight: 1 }
+        - { parent: portfolio, identifier: projects, name: Proyectos, weight: 2 }
+        - *p1
+        - *p2
+        - *p3
+        - *p4
+        - *p5
+        - *p6
+        - *p7
+        - *p8
+        - *b0
+        - *b1
+        - { parent: blog, identifier: archive, name: Archivo, weight: 2 }
+        - { parent: blog, identifier: categories, name: Categorías, weight: 3 }
+
+params:
+  social:
+    - { icon: fontawesome/solid/building, link: "https://joaquinurruti.com" }
+    - { icon: fontawesome/brands/github, link: "https://github.com/Joaquin-Urruti" }
+    - { icon: fontawesome/brands/youtube, link: "https://youtube.com/@joaquinurruti" }
+    - { icon: fontawesome/brands/linkedin, link: "https://www.linkedin.com/in/jurruti/" }
+  authors:
+    joaquinurruti:
+      name: Joaquín Urruti
+      url: https://www.linkedin.com/in/jurruti/
+
+taxonomies:
+  category: categories
+
+permalinks:
+  page:
+    blog: /blog/:year/:month/:day/:slug/
+  term:
+    categories: /blog/category/:slug/
+
+outputFormats:
+  search:
+    mediaType: application/json
+    path: search
+    baseName: search_index
+    isPlainText: true
+
+outputs:
+  home: [html, search]
+  section: [html]
+  term: [html]
+
+# The path of an image is the same in the project, in Markdown and in the site: /assets/...
+module:
+  mounts:
+    - { source: assets, target: assets/assets }
+    - { source: static, target: static, files: ["! **.DS_Store"] }
+
+imaging:
+  jpeg: { quality: 80 }
+  webp: { quality: 80 }
+
+markup:
+  goldmark:
+    extensions:
+      linkify: false
+      strikethrough: false
+      typographer:
+        disable: true
+    parser:
+      autoIDType: github-ascii
+      wrapStandAloneImageWithinParagraph: false
+      attribute:
+        block: true
+    renderer:
+      unsafe: true
+  highlight:
+    noClasses: false
