@@ -1,0 +1,18 @@
+---
+import { langOf, ui } from '../lib/site'
+import type { TocItem } from '../lib/toc'
+import TocItems from './TocItems.astro'
+
+interface Props {
+  toc: TocItem[]
+}
+const t = ui[langOf(Astro.url)]
+---
+
+<nav class="md-nav md-nav--secondary" aria-label={t.toc}>
+  <label class="md-nav__title" for="__toc">
+    <span class="md-nav__icon md-icon"></span>
+    {t.toc}
+  </label>
+  <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix><TocItems items={Astro.props.toc} /></ul>
+</nav>

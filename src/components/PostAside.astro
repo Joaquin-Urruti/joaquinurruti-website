@@ -1,0 +1,75 @@
+---
+import type { CollectionEntry } from 'astro:content'
+import { Image } from 'astro:assets'
+import avatar from '../assets/anime.png'
+import { icon } from '../lib/icons'
+import { categoryPath, formatDate, langOf, linkedin, readMinutes, siteName, ui } from '../lib/site'
+import type { TocItem } from '../lib/toc'
+import Toc from './Toc.astro'
+
+interface Props {
+  post: CollectionEntry<'posts'>
+  toc: TocItem[]
+}
+const { post, toc } = Astro.props
+const { date, categories } = post.data
+const lang = langOf(Astro.url)
+const t = ui[lang]
+---
+
+<div class="md-sidebar md-sidebar--post" data-md-component="sidebar" data-md-type="navigation">
+  <div class="md-sidebar__scrollwrap">
+    <div class="md-sidebar__inner md-post">
+      <nav class="md-nav md-nav--primary">
+        <div class="md-post__back">
+          <div class="md-nav__title md-nav__container">
+            <a href={`/${lang}/blog/`} class="md-nav__link">
+              <Fragment set:html={icon('material/arrow-left')} />
+              <span class="md-ellipsis">{t.backToIndex}</span>
+            </a>
+          </div>
+        </div>
+        <div class="md-post__authors md-typeset">
+          <div class="md-profile md-post__profile">
+            <span class="md-author md-author--long"><Image src={avatar} alt={siteName} width={96} height={144} /></span>
+            <span class="md-profile__description">
+              <strong><a href={linkedin}>{siteName}</a></strong>
+              <br />
+              {t.authorBio}
+            </span>
+          </div>
+        </div>
+        <ul class="md-post__meta md-nav__list">
+          <li class="md-nav__item md-nav__item--section">
+            <div class="md-post__title"><span class="md-ellipsis">{t.metadata}</span></div>
+            <nav class="md-nav">
+              <ul class="md-nav__list">
+                <li class="md-nav__item">
+                  <div class="md-nav__link">
+                    <Fragment set:html={icon('material/calendar')} />
+                    <time datetime={date.toISOString()} class="md-ellipsis">{formatDate(lang, date)}</time>
+                  </div>
+                </li>
+                <li class="md-nav__item">
+                  <div class="md-nav__link">
+                    <Fragment set:html={icon('material/bookshelf')} />
+                    <span class="md-ellipsis">
+                      {t.in} {categories.map((name, i) => <>{i > 0 && ', '}<a href={categoryPath(lang, name)}>{name}</a></>)}
+                    </span>
+                  </div>
+                </li>
+                <li class="md-nav__item">
+                  <div class="md-nav__link">
+                    <Fragment set:html={icon('material/clock-outline')} />
+                    <span class="md-ellipsis">{readMinutes(post.body!)} {t.readTime}</span>
+                  </div>
+                </li>
+              </ul>
+            </nav>
+          </li>
+        </ul>
+      </nav>
+      <Toc toc={toc} />
+    </div>
+  </div>
+</div>

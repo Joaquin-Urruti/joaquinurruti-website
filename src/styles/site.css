@@ -1,0 +1,106 @@
+/* Rules that are not part of the original theme. */
+:root {
+  --md-text-font: var(--font-raleway);
+  --md-code-font: var(--font-roboto-mono);
+}
+
+[x-cloak] {
+  display: none !important;
+}
+
+/* Controls that need JavaScript. */
+.no-js :is([data-md-component='palette'], .md-code__nav) {
+  display: none;
+}
+
+/* Keyboard focus: the original added a .focus-visible class with a script. */
+:is(.md-header__button, .md-code__button, .md-search__options > .md-icon, .md-typeset summary, .md-typeset code):focus-visible,
+#__drawer:focus-visible ~ .md-header .md-header__button[for='__drawer'],
+#__drawer:checked:focus-visible ~ .md-container .md-nav__title[for='__drawer'],
+#__search:focus-visible ~ .md-header .md-header__button[for='__search'],
+.md-nav__toggle:focus-visible + .md-nav__link,
+.md-nav__toggle:checked:focus-visible ~ .md-nav > .md-nav__title {
+  outline: var(--md-accent-fg-color) auto;
+}
+
+.md-code__button:focus-visible {
+  color: var(--md-accent-fg-color);
+}
+
+/* The clear button is transparent until there is something to clear. */
+.md-search__input:invalid ~ .md-search__options {
+  visibility: hidden;
+}
+
+/* The drawer, its panels and the small-screen search open with a checkbox. The original removes it from the page;
+   here it is only invisible, so the keyboard can reach it. What is closed cannot be reached. */
+@media screen and (max-width: 76.234375em) {
+  #__drawer,
+  .md-nav__toggle {
+    display: block;
+    height: 0;
+    margin: 0;
+    opacity: 0;
+    position: absolute;
+    width: 0;
+  }
+
+  #__drawer {
+    position: fixed;
+  }
+
+  #__drawer:not(:checked) ~ .md-container .md-sidebar--primary {
+    transition:
+      transform 0.25s cubic-bezier(0.4, 0, 0.2, 1),
+      box-shadow 0.25s,
+      visibility 0ms 0.25s;
+    visibility: hidden;
+  }
+
+  .md-nav__toggle:not(:checked) ~ .md-nav {
+    transition:
+      transform 0.25s cubic-bezier(0.8, 0, 0.6, 1),
+      opacity 125ms 50ms,
+      visibility 0ms 0.25s;
+    visibility: hidden;
+  }
+
+  /* An open panel covers the one it belongs to. */
+  .md-nav__title:has(~ .md-nav__list > .md-nav__item > .md-nav__toggle:checked),
+  .md-nav__list:has(> .md-nav__item > .md-nav__toggle:checked) > .md-nav__item:not(:has(> .md-nav__toggle:checked)) {
+    transition: visibility 0ms 0.25s;
+    visibility: hidden;
+  }
+}
+
+@media screen and (max-width: 59.984375em) {
+  #__search {
+    display: block;
+    height: 0;
+    margin: 0;
+    opacity: 0;
+    position: fixed;
+    width: 0;
+  }
+
+  /* While it shrinks, the expanded overlay makes phones lay the page out wider and lose the scroll position. */
+  #__search:not(:checked) ~ .md-header .md-search__overlay {
+    transform: none;
+    transition: none;
+  }
+
+  #__search:not(:checked) ~ .md-header .md-search__inner {
+    transition:
+      width 0ms 0.3s,
+      height 0ms 0.3s,
+      transform 0.15s cubic-bezier(0.4, 0, 0.2, 1) 0.15s,
+      opacity 0.15s 0.15s,
+      visibility 0ms 0.3s;
+    visibility: hidden;
+  }
+}
+
+/* Alpine leaves its <template> as the first child. */
+.md-search-result__list > template + .md-search-result__item {
+  box-shadow: none;
+}

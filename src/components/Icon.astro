@@ -1,0 +1,11 @@
+---
+import { icon } from '../lib/icons'
+
+interface Props {
+  name: string
+  class?: string
+}
+const { name, class: className } = Astro.props
+---
+
+<span class:list={['twemoji', className]} set:html={icon(name)} />

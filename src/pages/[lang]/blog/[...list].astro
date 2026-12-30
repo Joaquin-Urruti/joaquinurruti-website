@@ -1,0 +1,55 @@
+---
+import { render } from 'astro:content'
+import { components } from '../../../components/content'
+import PostExcerpt from '../../../components/PostExcerpt.astro'
+import Base from '../../../layouts/Base.astro'
+import { categoriesOf, getPosts, translateCategory, yearOf, yearsOf } from '../../../lib/posts'
+import { categoryPath, langs, ui, type Lang } from '../../../lib/site'
+
+// Blog index, archive and categories. The posts themselves are in [...slug].astro.
+export async function getStaticPaths() {
+  const lists = langs.map(async (lang) => {
+    const other: Lang = lang === 'es' ? 'en' : 'es'
+    const posts = await getPosts(lang)
+    const otherYears = yearsOf(await getPosts(other))
+    const list = (path: string, translation: string | undefined, title: string, own = posts) => ({
+      params: { lang, list: path.split('/').slice(3, -1).join('/') || undefined },
+      props: { title, description: ui[lang].siteDescription, posts: own, translations: translation ? { [other]: translation } : {} },
+    })
+    return [
+      list(`/${lang}/blog/`, `/${other}/blog/`, 'Blog'),
+      ...yearsOf(posts).map((year) =>
+        list(
+          `/${lang}/blog/archive/${year}/`,
+          otherYears.includes(year) ? `/${other}/blog/archive/${year}/` : undefined,
+          year,
+          posts.filter((post) => yearOf(post) === year),
+        ),
+      ),
+      ...(await Promise.all(
+        categoriesOf(posts).map(async (name) =>
+          list(
+            categoryPath(lang, name),
+            await translateCategory(lang, name, other),
+            name,
+            posts.filter(({ data }) => data.categories.includes(name)),
+          ),
+        ),
+      )),
+    ]
+  })
+  return (await Promise.all(lists)).flat()
+}
+
+const { title, posts, ...props } = Astro.props
+const id = decodeURI(Astro.url.pathname).split('/').at(-2)!
+const entries = await Promise.all(posts.map(async (post) => ({ post, Content: (await render(post)).Content })))
+---
+
+<Base title={title} {...props} headings={[{ depth: 1, slug: id, text: title }]}>
+  <div slot="content" class="md-content__inner">
+    <header class="md-typeset"><h1 id={id}>{title}</h1></header>
+    {entries.map(({ post, Content }) => <PostExcerpt post={post}><Content components={components} /></PostExcerpt>)}
+    <div class="md-pagination"></div>
+  </div>
+</Base>

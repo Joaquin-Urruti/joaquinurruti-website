@@ -1,0 +1,18 @@
+---
+import { langOf, ui } from '../lib/site'
+import Mermaid from './Mermaid.astro'
+
+// Highlighted fences carry data-language; mermaid fences are left untouched by Shiki.
+const language = Astro.props['data-language']
+const t = ui[langOf(Astro.url)]
+const copy = `navigator.clipboard.writeText($root.querySelector('code').textContent)
+  .then(() => $dispatch('notify', $el.dataset.copied))`
+---
+
+{
+  language ? (
+    <div class={`language-${language} highlight`} x-data><pre><span class="md-code__nav"><button class="md-code__button" type="button" title={t.copy} aria-label={t.copy} data-copied={t.copied} data-md-type="copy" x-on:click={copy} /></span><slot /></pre></div>
+  ) : (
+    <Mermaid><slot /></Mermaid>
+  )
+}

@@ -1,0 +1,13 @@
+---
+import Base from '../layouts/Base.astro'
+
+const title = '404 - Página no encontrada'
+---
+
+<Base title={title} headings={[{ depth: 1, slug: '404', text: title }]} description="La página que buscás no existe o cambió de dirección." noindex>
+  <article slot="content" class="md-content__inner md-typeset">
+    <h1 id="404">{title}</h1>
+    <p>La página que buscás no existe o cambió de dirección. <a href="/es/">Volver al inicio</a>.</p>
+    <p lang="en">This page does not exist. <a href="/en/" hreflang="en" hx-boost="false">Go to the English site</a>.</p>
+  </article>
+</Base>

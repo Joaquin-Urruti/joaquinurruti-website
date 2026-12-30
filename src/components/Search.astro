@@ -1,0 +1,63 @@
+---
+import { icon } from '../lib/icons'
+import { langOf, ui } from '../lib/site'
+
+const t = ui[langOf(Astro.url)]
+const texts = { placeholder: t.searchPlaceholder, none: t.searchNone, one: t.searchOne, other: t.searchOther, error: t.searchError }
+const more = `page.more.length === 1 ? ${JSON.stringify(t.searchMoreOne)} : ${JSON.stringify(t.searchMoreOther)}.replace('#', page.more.length)`
+---
+
+<div
+  class="md-search"
+  data-md-component="search"
+  x-data={`search(${JSON.stringify(texts)})`}
+  x-on:keydown.window="onKey"
+  x-bind:data-pending="pending"
+  x-on:focusin="onFocusIn"
+  x-on:focusout="onFocusOut"
+>
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search" aria-label={t.search}>
+    <form class="md-search__form" name="search" hx-boost="false" x-on:submit.prevent="onSubmit" x-on:reset="$refs.input.focus()">
+      <input type="text" class="md-search__input" name="query" aria-label={t.search} placeholder={t.search} autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" enterkeyhint="search" data-md-component="search-query" required x-ref="input" x-model="query" x-on:focus="onFocus" />
+      <label class="md-search__icon md-icon" for="__search"><Fragment set:html={icon('material/magnify') + icon('material/arrow-left')} /></label>
+      <div class="md-search__options">
+        <button type="reset" class="md-search__icon md-icon" title={t.searchClear} aria-label={t.searchClear} set:html={icon('material/close')} />
+      </div>
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="-1" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta" role="status" x-text="status">{t.searchPlaceholder}</div>
+          <ol class="md-search-result__list" x-ref="list" hidden x-bind:hidden="!open || !pages.length">
+            <template x-for="page in pages" x-bind:key="page.url">
+              <li class="md-search-result__item">
+                <a x-bind:href="page.url" class="md-search-result__link">
+                  <article class="md-search-result__article md-typeset">
+                    <div class="md-search-result__icon md-icon"></div>
+                    <div x-html="page.html"></div>
+                  </article>
+                </a>
+                <template x-for="section in page.best" x-bind:key="section.url">
+                  <a x-bind:href="section.url" class="md-search-result__link">
+                    <article class="md-search-result__article md-typeset" x-html="section.html"></article>
+                  </a>
+                </template>
+                <template x-if="page.more.length">
+                  <details class="md-search-result__more">
+                    <summary><div x-text={more}></div></summary>
+                    <template x-for="section in page.more" x-bind:key="section.url">
+                      <a x-bind:href="section.url" class="md-search-result__link">
+                        <article class="md-search-result__article md-typeset" x-html="section.html"></article>
+                      </a>
+                    </template>
+                  </details>
+                </template>
+              </li>
+            </template>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

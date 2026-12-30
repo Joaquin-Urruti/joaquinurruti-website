@@ -1,0 +1,63 @@
+---
+import { contains, type NavNode } from '../lib/nav'
+import type { TocItem } from '../lib/toc'
+import Toc from './Toc.astro'
+
+interface Props {
+  nodes: NavNode[]
+  /** Href of the highlighted page. */
+  active: string
+  /** Outline of the current page, nested under its own entry. */
+  toc: TocItem[]
+  id?: string
+  level?: number
+  parentActive?: boolean
+}
+const { nodes, active, toc, id = '__nav', level = 1, parentActive = false } = Astro.props
+---
+
+{
+  nodes.map((node, i) => {
+    const isActive = contains(node, active)
+    if (!('items' in node)) {
+      const hasToc = isActive && toc.length > 0
+      return (
+        <li class:list={['md-nav__item', isActive && 'md-nav__item--active']}>
+          {hasToc && (
+            <>
+              <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc" />
+              <label class="md-nav__link md-nav__link--active" for="__toc">
+                <span class="md-ellipsis">{node.title}</span>
+                <span class="md-nav__icon md-icon" />
+              </label>
+            </>
+          )}
+          <a href={node.href} class:list={['md-nav__link', isActive && node.href === decodeURI(Astro.url.pathname) && 'md-nav__link--active']}>
+            <span class="md-ellipsis">{node.title}</span>
+          </a>
+          {hasToc && <Toc toc={toc} />}
+        </li>
+      )
+    }
+    const toggle = `${id}_${i + 1}`
+    const isSection = isActive || (level > 1 && parentActive)
+    return (
+      <li class:list={['md-nav__item', isActive && 'md-nav__item--active', isSection && 'md-nav__item--section', 'md-nav__item--nested']}>
+        <input class:list={['md-nav__toggle md-toggle', !isActive && 'md-toggle--indeterminate']} type="checkbox" id={toggle} checked={isActive} />
+        <label class="md-nav__link" for={toggle} id={`${toggle}_label`}>
+          <span class="md-ellipsis">{node.title}</span>
+          <span class="md-nav__icon md-icon" />
+        </label>
+        <nav class="md-nav" data-md-level={level} aria-labelledby={`${toggle}_label`} aria-expanded={isActive ? 'true' : 'false'}>
+          <label class="md-nav__title" for={toggle}>
+            <span class="md-nav__icon md-icon" />
+            {node.title}
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            <Astro.self nodes={node.items} active={active} toc={toc} id={toggle} level={level + 1} parentActive={isActive} />
+          </ul>
+        </nav>
+      </li>
+    )
+  })
+}

@@ -1,0 +1,39 @@
+---
+import { render } from 'astro:content'
+import { components } from '../../../components/content'
+import PostAside from '../../../components/PostAside.astro'
+import Base from '../../../layouts/Base.astro'
+import { getPosts } from '../../../lib/posts'
+import { langs, postPath } from '../../../lib/site'
+import { buildToc } from '../../../lib/toc'
+
+export async function getStaticPaths() {
+  const posts = await Promise.all(langs.map(async (lang) => ({ lang, own: (await getPosts(lang)).reverse() })))
+  return posts.flatMap(({ lang, own }) => {
+    const links = own.map(({ data }) => ({ title: data.title, href: postPath(lang, data.slug) }))
+    return own.map((post, i) => {
+      const file = post.id.slice(lang.length)
+      const translations = Object.fromEntries(
+        posts.flatMap(({ lang, own }) => own.filter(({ id }) => id.slice(2) === file).map(({ data }) => [lang, postPath(lang, data.slug)])),
+      )
+      return { params: { lang, slug: post.data.slug }, props: { post, translations, neighbours: { prev: links[i - 1], next: links[i + 1] } } }
+    })
+  })
+}
+
+const { post, translations, neighbours } = Astro.props
+const { Content, headings } = await render(post)
+---
+
+<Base
+  title={post.data.title}
+  description={post.data.description}
+  headings={headings}
+  translations={translations}
+  neighbours={neighbours}
+  active={`/${Astro.params.lang}/blog/`}
+  type="article"
+>
+  <PostAside slot="aside" post={post} toc={buildToc(headings)} />
+  <Content components={components} />
+</Base>

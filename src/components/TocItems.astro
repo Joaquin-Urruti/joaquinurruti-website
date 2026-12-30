@@ -1,0 +1,22 @@
+---
+import type { TocItem } from '../lib/toc'
+
+interface Props {
+  items: TocItem[]
+}
+---
+
+{
+  Astro.props.items.map(({ slug, text, children }) => (
+    <li class="md-nav__item">
+      <a href={`#${slug}`} class="md-nav__link">
+        <span class="md-ellipsis">{text}</span>
+      </a>
+      {children.length > 0 && (
+        <nav class="md-nav" aria-label={text}>
+          <ul class="md-nav__list"><Astro.self items={children} /></ul>
+        </nav>
+      )}
+    </li>
+  ))
+}

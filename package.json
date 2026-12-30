@@ -1,0 +1,24 @@
+{
+  "name": "joaquinurruti-website",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build && pagefind --site dist --exclude-selectors .mermaid-custom",
+    "preview": "astro preview",
+    "test": "node verify/interaction.mjs"
+  },
+  "dependencies": {
+    "@astrojs/markdown-satteri": "0.5.1",
+    "@astrojs/mdx": "8.2.1",
+    "@astrojs/sitemap": "3.7.8",
+    "alpinejs": "3.17.6",
+    "astro": "7.5.4",
+    "htmx.org": "4.0.2",
+    "mermaid": "11.17.2",
+    "pagefind": "1.6.0"
+  },
+  "devDependencies": {
+    "playwright": "1.66.1"
+  }
+}

@@ -1,0 +1,41 @@
+---
+import type { CollectionEntry } from 'astro:content'
+import { Image } from 'astro:assets'
+import avatar from '../assets/anime.png'
+import { categoryPath, formatDate, langOf, postPath, readMinutes, siteName, ui } from '../lib/site'
+
+// The default slot takes the whole post; only what comes before <More /> is shown.
+interface Props {
+  post: CollectionEntry<'posts'>
+}
+const { post } = Astro.props
+const { title, date, categories, slug } = post.data
+const lang = langOf(Astro.url)
+const t = ui[lang]
+const href = postPath(lang, slug)
+const [excerpt] = (await Astro.slots.render('default')).split('<!-- more -->')
+// The title is the H2 here, so the headings of the post go one level down and link to it.
+const html = excerpt.replace(/<h2 id="([^"]+)">(.*?)<\/h2>/gs, `<h3 id="$1"><a class="toclink" href="${href}#$1">$2</a></h3>`)
+---
+
+<article class="md-post md-post--excerpt">
+  <header class="md-post__header">
+    <nav class="md-post__authors md-typeset">
+      <span class="md-author"><Image src={avatar} alt={siteName} width={96} height={144} /></span>
+    </nav>
+    <div class="md-post__meta md-meta">
+      <ul class="md-meta__list">
+        <li class="md-meta__item"><time datetime={date.toISOString()}>{formatDate(lang, date)}</time></li>
+        <li class="md-meta__item">
+          {t.in} {categories.map((name, i) => <>{i > 0 && ', '}<a href={categoryPath(lang, name)} class="md-meta__link">{name}</a></>)}
+        </li>
+        <li class="md-meta__item">{readMinutes(post.body!)} {t.readTime}</li>
+      </ul>
+    </div>
+  </header>
+  <div class="md-post__content md-typeset">
+    <h2><a class="toclink" href={href}>{title}</a></h2>
+    <Fragment set:html={html} />
+    <nav class="md-post__action"><a href={href}>{t.continueReading}</a></nav>
+  </div>
+</article>
