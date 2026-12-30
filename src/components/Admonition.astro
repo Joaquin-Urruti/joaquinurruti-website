@@ -1,0 +1,22 @@
+---
+interface Props {
+  type: string
+  title: string
+  collapsible?: boolean
+}
+const { type, title, collapsible } = Astro.props
+---
+
+{
+  collapsible ? (
+    <details class={type}>
+      <summary>{title}</summary>
+      <slot />
+    </details>
+  ) : (
+    <div class={`admonition ${type}`}>
+      <p class="admonition-title">{title}</p>
+      <slot />
+    </div>
+  )
+}

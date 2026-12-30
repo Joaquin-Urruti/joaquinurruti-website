@@ -1,0 +1,161 @@
+---
+import type { MarkdownHeading } from 'astro'
+import { Font, getImage } from 'astro:assets'
+import '../styles/main.css'
+import '../styles/palette.css'
+import '../styles/extra.css'
+import '../styles/hero.css'
+import '../styles/site.css'
+import logo from '../assets/logo_ju.svg?url'
+import share from '../assets/ajedrez-frente-color.jpg'
+import Footer from '../components/Footer.astro'
+import Header from '../components/Header.astro'
+import NavItems from '../components/NavItems.astro'
+import { headingId } from '../lib/heading-ids.mjs'
+import { contains, flatten, nav, neighbours, type Page } from '../lib/nav'
+import { langOf, langs, siteName, ui, type Lang } from '../lib/site'
+import { buildToc } from '../lib/toc'
+
+interface Props {
+  title: string
+  description: string
+  headings?: MarkdownHeading[]
+  /** Path of this same page in the other languages. Omit it when there is no translation. */
+  translations?: Partial<Record<Lang, string>>
+  /** Menu entry to highlight, when the page itself is not in the menu. */
+  active?: string
+  /** Defaults to the previous and next pages of the menu. */
+  neighbours?: { prev?: Page; next?: Page }
+  type?: 'website' | 'article'
+  /** For pages without an address of their own, such as the 404. */
+  noindex?: boolean
+}
+
+const { title, description, headings = [], translations = {}, type = 'website', noindex = false } = Astro.props
+const lang = langOf(Astro.url)
+const t = ui[lang]
+const path = decodeURI(Astro.url.pathname)
+const { active = path } = Astro.props
+const sections = await nav(lang)
+const { prev, next } = Astro.props.neighbours ?? neighbours(sections, path)
+const toc = buildToc(headings)
+const ownHeading = headings.find(({ depth }) => depth === 1)
+const titleId = ownHeading?.slug ?? headingId(title)
+const isPost = Astro.slots.has('aside')
+
+const absolute = (href: string) => new URL(href, Astro.site).href
+const fullTitle = `${title} - ${siteName}`
+const alternates: Partial<Record<Lang, string>> = noindex ? {} : { ...translations, [lang]: path }
+// Without a translation, the language link leads to the blog index or the home page.
+const fallback = path.includes('/blog/') ? 'blog/' : ''
+const languages = Object.fromEntries(langs.map((code) => [code, alternates[code] ?? `/${code}/${fallback}`])) as Record<Lang, string>
+const image = await getImage({ src: share, width: 1200, height: 630, fit: 'cover', format: 'jpeg' })
+---
+
+<!doctype html>
+<html lang={lang} class="no-js">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <meta name="author" content={siteName} />
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={absolute(path)} />}
+    {
+      Object.keys(alternates).length > 1 &&
+        Object.entries(alternates).map(([code, href]) => <link rel="alternate" hreflang={code} href={absolute(href)} />)
+    }
+    <link rel="icon" href="/favicon_ju.png" />
+    <meta property="og:type" content={type} />
+    <meta property="og:site_name" content={siteName} />
+    <meta property="og:locale" content={t.locale} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    {!noindex && <meta property="og:url" content={absolute(path)} />}
+    <meta property="og:image" content={absolute(image.src)} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={absolute(image.src)} />
+    <Font cssVariable="--font-raleway" preload={[{ style: 'normal' }]} />
+    <Font cssVariable="--font-roboto-mono" />
+    <script is:inline>document.documentElement.className = 'js'</script>
+    <script>import '../scripts/main'</script>
+    <slot name="head" />
+  </head>
+  <body dir="ltr" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom" hx-boost:inherited="true" hx-sync:inherited="body:replace">
+    <script is:inline>
+      // Runs before anything is painted, to avoid a flash of the wrong theme.
+      try {
+        // The second key is where the original site kept the choice.
+        const scheme = localStorage.getItem('theme') ?? JSON.parse(localStorage.getItem(`/${document.documentElement.lang}/.__palette`))?.color?.scheme
+        if (scheme === 'default' || scheme === 'slate') document.body.dataset.mdColorScheme = scheme
+      } catch {}
+    </script>
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off" aria-label={t.navigation} />
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off" aria-label={t.search} />
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      <a href={`#${titleId}`} class="md-skip">{t.skip}</a>
+    </div>
+    <Header title={title} languages={languages} />
+    <div class="md-container" data-md-component="container">
+      <nav class="md-tabs" aria-label={t.tabs} data-md-component="tabs">
+        <div class="md-grid">
+          <ul class="md-tabs__list">
+            {
+              sections.map((section) => (
+                <li class:list={['md-tabs__item', contains(section, active) && 'md-tabs__item--active']}>
+                  <a href={flatten([section])[0].href} class="md-tabs__link">{section.title}</a>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+      </nav>
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" hidden={isPost}>
+            <div class="md-sidebar__scrollwrap">
+              <div class="md-sidebar__inner">
+                <nav class="md-nav md-nav--primary md-nav--lifted md-nav--integrated" aria-label={t.navigation} data-md-level="0">
+                  <label class="md-nav__title" for="__drawer">
+                    <a href={`/${lang}/`} title={siteName} class="md-nav__button md-logo" aria-label={siteName} data-md-component="logo">
+                      <img src={logo} alt="logo" width="48" height="48" />
+                    </a>
+                    {siteName}
+                  </label>
+                  <ul class="md-nav__list" data-md-scrollfix>
+                    <NavItems nodes={sections} active={active} toc={isPost ? [] : toc} />
+                  </ul>
+                </nav>
+              </div>
+            </div>
+          </div>
+          <div class:list={['md-content', isPost && 'md-content--post']} data-md-component="content">
+            <slot name="aside" />
+            <slot name="content">
+              <article class="md-content__inner md-typeset" data-pagefind-body data-title={title} data-pagefind-meta="title[data-title]">
+                {!ownHeading && <h1 id={titleId}>{title}</h1>}
+                <slot />
+              </article>
+            </slot>
+          </div>
+        </div>
+      </main>
+      <Footer prev={prev} next={next} />
+    </div>
+    <div
+      class="md-dialog"
+      data-md-component="dialog"
+      role="status"
+      x-data="{ timer: 0, text: '' }"
+      x-bind:class="{ 'md-dialog--active': timer }"
+      x-on:notify.window="text = $event.detail; clearTimeout(timer); timer = setTimeout(() => (timer = 0), 2000)"
+    >
+      <div class="md-dialog__inner md-typeset" x-text="text"></div>
+    </div>
+  </body>
+</html>

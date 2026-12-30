@@ -1,0 +1,41 @@
+---
+import { getCollection, render } from 'astro:content'
+import { getImage } from 'astro:assets'
+import portrait from '../../assets/landing_image.jpeg'
+import { components } from '../../components/content'
+import Base from '../../layouts/Base.astro'
+import { langs, linkedin, siteName } from '../../lib/site'
+
+// Home, portfolio index and projects.
+export async function getStaticPaths() {
+  const pages = await getCollection('pages')
+  const ids = new Set(pages.map(({ id }) => id))
+  return pages.map((page) => {
+    const [lang, ...rest] = page.id.split('/')
+    const path = rest.join('/').replace(/(^|\/)index$/, '')
+    const translations = Object.fromEntries(
+      langs.filter((code) => ids.has([code, ...rest].join('/'))).map((code) => [code, `/${code}/${path && `${path}/`}`]),
+    )
+    return { params: { lang, path: path || undefined }, props: { page, translations } }
+  })
+}
+
+const { page, translations } = Astro.props
+const { Content, headings } = await render(page)
+
+const person = !Astro.params.path && {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: siteName,
+  url: Astro.site!.href,
+  image: new URL((await getImage({ src: portrait, format: 'jpeg' })).src, Astro.site).href,
+  sameAs: ['https://www.youtube.com/@joaquinurruti', linkedin, 'https://github.com/Joaquin-Urruti'],
+  jobTitle: 'AI & GIS Engineer',
+  worksFor: { '@type': 'Organization', name: 'joaquinurruti', url: Astro.site!.href },
+}
+---
+
+<Base title={page.data.title} description={page.data.description} headings={headings} translations={translations}>
+  {person && <script is:inline slot="head" type="application/ld+json" set:html={JSON.stringify(person)} />}
+  <Content components={components} />
+</Base>

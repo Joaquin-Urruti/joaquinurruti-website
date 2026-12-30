@@ -1,0 +1,42 @@
+---
+import { flatten, nav } from '../lib/nav'
+import { getPosts } from '../lib/posts'
+import { postPath } from '../lib/site'
+
+// Redirects from the addresses of the original site: the Spanish copy at the root and the renamed projects.
+export async function getStaticPaths() {
+  const renamedProjects = {
+    'project-1': 'phytosanitary-compliance-mapping',
+    'project-2': 'osrm-distance-matrices',
+    'project-3': 'geonode-platform-deployment',
+    'project-4': 'sentinel2-land-cover-classification',
+    'project-5': 'water-risk-assessment',
+    'project-6': 'yield-monitor-data-pipeline',
+  }
+  const spanish = [...flatten(await nav('es')).map(({ href }) => href), ...(await getPosts('es')).map(({ data }) => postPath('es', data.slug))]
+  const redirects = [
+    ...spanish.map((to) => [to.replace('/es/', '/'), to]),
+    ...Object.entries(renamedProjects).flatMap(([from, to]) =>
+      [['', '/es'], ['/es', '/es'], ['/en', '/en']].map(([old, lang]) => [`${old}/portfolio/projects/${from}/`, `${lang}/portfolio/projects/${to}/`]),
+    ),
+  ]
+  return redirects.map(([from, to]) => ({ params: { path: from.slice(1, -1) || undefined }, props: { to } }))
+}
+
+const { to } = Astro.props
+---
+
+<!doctype html>
+<html lang={to.slice(1, 3)}>
+  <head>
+    <meta charset="utf-8" />
+    <title>Redirecting…</title>
+    <link rel="canonical" href={new URL(to, Astro.site).href} />
+    <meta http-equiv="refresh" content={`0; url=${encodeURI(to)}`} />
+  </head>
+  <body>
+    <p><a href={to}>{to}</a></p>
+    {/* htmx ignores the refresh when it swaps this page in, but it runs the script. It also keeps the #section. */}
+    <script is:inline define:vars={{ to }}>location.replace(to + location.hash)</script>
+  </body>
+</html>
